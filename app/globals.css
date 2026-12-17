@@ -1,1 +1,81 @@
 @import "tailwindcss";
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--wht-clr);
+    color: var(--txt-clr);
+}
+
+:root {
+    --pry-clr: #173f35;
+    /* forest green, main brand */
+    --sec-clr: #263f70;
+    /* navy */
+    --acc-clr: #bd8a45;
+    /* gold accent */
+    --txt-clr: #292d29;
+    /* charcoal, body text */
+    --tet-clr: #f5ebdd;
+    /* ivory, text on dark */
+    --wht-clr: #ffffff;
+}
+
+@theme inline {
+    --color-pry-clr: var(--pry-clr);
+    --color-sec-clr: var(--sec-clr);
+    --color-acc-clr: var(--acc-clr);
+    --color-txt-clr: var(--txt-clr);
+    --color-tet-clr: var(--tet-clr);
+    --color-wht-clr: var(--wht-clr);
+    --font-sans-display: var(--font-outfit);
+    --font-serif-display: var(--font-lora);
+}
+
+/* .forest {
+    color: var(--forest);
+    border: 1px solid var(--forest);
+}
+
+.gold-clr {
+    color: var(--gold-clr);
+    background-color: var(--gold-clr);
+    border: 1px solid var(--gold-clr);
+    text-shadow:
+        0 0 5px var(--gold-clr),
+        0 0 10px var(--gold-clr),
+        0 0 20px var(--gold-clr),
+        0 0 30px var(--gold-clr),
+        0 0 40px var(--gold-clr);
+}
+
+.navy {
+    color: var(--navy);
+    border: 1px solid var(--navy);
+}
+
+.charcoal {
+    color: var(--charcoal);
+}
+
+.ivory {
+    color: var(--ivory);
+} */
+
+/* .font-sans {
+    font-family: var(--pry-ff);
+}
+
+.font-serif {
+    font-family: var(--sec-ff);
+} */

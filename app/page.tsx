@@ -1,7 +1,11 @@
+import Navigation from "../components/home/navigation";
+import HeroPage from "../components/home/hero";
+
 export default function Home() {
   return (
-    <h1 className="text-3xl font-bold underline">
-      Hello world!
-    </h1>
+    <>
+      <Navigation />
+      <HeroPage />
+    </>
   )
 }
