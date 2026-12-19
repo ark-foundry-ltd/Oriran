@@ -25,7 +25,7 @@ export async function signupAction(
   const fieldErrors: NonNullable<SignupState["fieldErrors"]> = {};
   if (!/^\S+@\S+\.\S+$/.test(email)) fieldErrors.email = "Enter a valid email.";
   if (displayName.length < 2) fieldErrors.displayName = "Name is too short.";
-  if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
+  if (password.length < 10) fieldErrors.password = "Use at least 10 characters.";
   else if (password !== confirm) fieldErrors.password = "Passwords do not match.";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 

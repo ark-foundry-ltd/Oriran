@@ -1,5 +1,11 @@
-// app/signup/page.tsx
 import SignupForm from "@/components/auth/signup-form";
-export default function Page() {
-  return <main className="p-8"><h1>Create account</h1><SignupForm /></main>;
+
+export default function SignupPage() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-wht-clr px-6 py-12">
+      <div className="w-full max-w-md">
+          <SignupForm />
+      </div>
+    </main>
+  );
 }
