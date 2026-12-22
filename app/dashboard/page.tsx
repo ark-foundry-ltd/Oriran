@@ -1,7 +1,11 @@
+// src/app/dashboard/page.tsx
+
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { PlusIcon, FolderIcon, UsersThreeIcon, ClockIcon } from "@phosphor-icons/react";
+import Welcome from "@/components/dashboard/welcome";
 
 const stats = [
   { label: "Collections", value: "0", icon: FolderIcon },
@@ -14,9 +18,9 @@ export default function DashboardPage() {
     <main className="px-6 py-8 font-sans-display text-sec-clr lg:px-10">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif-display text-3xl font-semibold text-pry-clr">
-            Welcome to ORIRAN
-          </h1>
+          <Suspense fallback={<div className="h-9 w-64 animate-pulse rounded bg-sec-clr/10" />}>
+            <Welcome />
+          </Suspense>
           <p className="mt-1 text-sm text-sec-clr/70">
             Every origin has a story. Start preserving yours.
           </p>

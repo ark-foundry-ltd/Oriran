@@ -96,3 +96,14 @@ export async function logoutAllUser(accessToken: string): Promise<void> {
     throw toApiError(err, "Logout failed");
   }
 }
+
+export async function getCurrentUser(accessToken: string): Promise<AuthUser> {
+  try {
+    const res = await api.get<AuthUser>("/auth/me", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    return res.data;
+  } catch (err) {
+    throw toApiError(err, "Could not load your profile");
+  }
+}
