@@ -49,5 +49,5 @@ export async function signupAction(
     return { error: "Unexpected error. Please try again.", values };
   }
 
-  redirect("/dashboard"); // outside try/catch: redirect works by throwing
+  redirect("/login"); // outside try/catch: redirect works by throwing
 }
