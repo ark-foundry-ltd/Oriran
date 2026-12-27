@@ -1,17 +1,14 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { getCollection, type Collection } from "@/lib/collections";
+import TreeCanvas from "@/components/collections/tree-canvas";
+import { getCollection } from "@/lib/collections";
+import { getTreeData } from "@/lib/tree";
 import { ApiError } from "@/lib/auth";
 
-async function CollectionView({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const token = (await cookies()).get("access_token")?.value;
-  if (!token) redirect("/login");
-
-  let collection: Collection;
+async function load(token: string, id: string) {
   try {
-    collection = await getCollection(token, id);
+    return await Promise.all([getCollection(token, id), getTreeData(token, id)]);
   } catch (err) {
     if (err instanceof ApiError) {
       if (err.status === 401) redirect("/login");
@@ -19,6 +16,13 @@ async function CollectionView({ params }: { params: Promise<{ id: string }> }) {
     }
     throw err;
   }
+}
+
+async function CollectionView({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const token = (await cookies()).get("access_token")?.value;
+  if (!token) redirect("/login");
+  const [collection, tree] = await load(token, id);
 
   return (
     <>
@@ -26,9 +30,12 @@ async function CollectionView({ params }: { params: Promise<{ id: string }> }) {
       {collection.description && (
         <p className="mt-1 text-sm text-sec-clr/70">{collection.description}</p>
       )}
-      <div className="mt-8 grid h-[60vh] place-items-center rounded-2xl border border-dashed border-sec-clr/25 bg-wht-clr text-sm text-sec-clr/60 font-sans-display">
-        The canvas will live here.
-      </div>
+      <TreeCanvas
+        key={id}
+        collectionId={id}
+        canEdit={collection.myRole !== null && collection.myRole !== "viewer"}
+        {...tree}
+      />
     </>
   );
 }
