@@ -40,7 +40,7 @@ interface ApiErrorBody {
   errors?: Record<string, string[]>;
 }
 
-function toApiError(err: unknown, fallback: string): ApiError {
+export function toApiError(err: unknown, fallback: string): ApiError {
   if (isAxiosError<ApiErrorBody>(err)) {
     if (!err.response) {
       return new ApiError(0, "Cannot reach the server. Check your connection.");
