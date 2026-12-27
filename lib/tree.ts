@@ -8,9 +8,10 @@ export interface TreeEntity {
 
 export interface Relationship {
   id: string;
-  fromEntityId: string; // parent
-  toEntityId: string; // child
+  fromEntityId: string; // parent, or one spouse
+  toEntityId: string; // child, or the other spouse
   relationshipType: string;
+  label: string;
 }
 
 // The shape GET /relationships returns.
@@ -18,7 +19,12 @@ interface RelationshipRow {
   id: string;
   from: { id: string };
   to: { id: string };
-  type: { key: string };
+  type: { key: string; label: string };
+}
+
+export interface RelationshipType {
+  key: string;
+  label: string;
 }
 
 const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
@@ -38,17 +44,21 @@ async function listAll<T>(token: string, url: string): Promise<T[]> {
 export async function getTreeData(token: string, collectionId: string) {
   const base = `/collections/${collectionId}`;
   try {
-    const [entities, rows] = await Promise.all([
+    const [entities, rows, typesRes] = await Promise.all([
       listAll<TreeEntity>(token, `${base}/entities`),
       listAll<RelationshipRow>(token, `${base}/relationships`),
+      api.get("/relationship-types", auth(token)),
     ]);
     const relationships: Relationship[] = rows.map((r) => ({
       id: r.id,
       fromEntityId: r.from.id,
       toEntityId: r.to.id,
       relationshipType: r.type.key,
+      label: r.type.label,
     }));
-    return { entities, relationships };
+    const body = typesRes.data;
+    const types: RelationshipType[] = Array.isArray(body) ? body : (body.items ?? body.data ?? []);
+    return { entities, relationships, types };
   } catch (err) {
     throw toApiError(err, "Could not load this tree");
   }
@@ -66,16 +76,17 @@ export async function createEntity(
   }
 }
 
-export async function createParentLink(
+export async function createRelationship(
   token: string,
   collectionId: string,
-  parentId: string,
-  childId: string,
+  fromId: string,
+  toId: string,
+  relationshipType: string,
 ) {
   try {
     await api.post(
       `/collections/${collectionId}/relationships`,
-      { fromEntityId: parentId, toEntityId: childId, relationshipType: "biological_parent" },
+      { fromEntityId: fromId, toEntityId: toId, relationshipType },
       auth(token),
     );
   } catch (err) {

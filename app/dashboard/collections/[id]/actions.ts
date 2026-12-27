@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/auth";
-import { createEntity, createParentLink } from "@/lib/tree";
+import { createEntity, createRelationship } from "@/lib/tree";
 
 async function mutate(collectionId: string, task: (token: string) => Promise<void>) {
   const token = (await cookies()).get("access_token")?.value;
@@ -24,6 +24,11 @@ export async function addEntityAction(collectionId: string, name: string) {
   return mutate(collectionId, (t) => createEntity(t, collectionId, name));
 }
 
-export async function linkParentAction(collectionId: string, parentId: string, childId: string) {
-  return mutate(collectionId, (t) => createParentLink(t, collectionId, parentId, childId));
+export async function linkAction(
+  collectionId: string,
+  fromId: string,
+  toId: string,
+  type: string,
+) {
+  return mutate(collectionId, (t) => createRelationship(t, collectionId, fromId, toId, type));
 }
