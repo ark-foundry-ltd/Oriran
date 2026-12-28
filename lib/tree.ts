@@ -4,6 +4,7 @@ import { toApiError } from "./auth";
 export interface TreeEntity {
   id: string;
   name: string;
+  startDate?: string | null; // birth date
 }
 
 export interface Relationship {
@@ -12,6 +13,9 @@ export interface Relationship {
   toEntityId: string; // child, or the other spouse
   relationshipType: string;
   label: string;
+  notes?: string | null;
+  confidence?: string;
+  verificationStatus?: string;
 }
 
 // The shape GET /relationships returns.
@@ -20,11 +24,17 @@ interface RelationshipRow {
   from: { id: string };
   to: { id: string };
   type: { key: string; label: string };
+  notes: string | null;
+  confidence: string;
+  verificationStatus: string;
 }
 
 export interface RelationshipType {
   key: string;
   label: string;
+  notes?: string | null;
+  confidence?: string;
+  verificationStatus?: string;
 }
 
 const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
@@ -55,6 +65,9 @@ export async function getTreeData(token: string, collectionId: string) {
       toEntityId: r.to.id,
       relationshipType: r.type.key,
       label: r.type.label,
+      notes: r.notes,
+      confidence: r.confidence,
+      verificationStatus: r.verificationStatus,
     }));
     const body = typesRes.data;
     const types: RelationshipType[] = Array.isArray(body) ? body : (body.items ?? body.data ?? []);
@@ -82,14 +95,23 @@ export async function createRelationship(
   fromId: string,
   toId: string,
   relationshipType: string,
+  extra: { notes?: string; confidence?: string; verificationStatus?: string } = {},
 ) {
   try {
     await api.post(
       `/collections/${collectionId}/relationships`,
-      { fromEntityId: fromId, toEntityId: toId, relationshipType },
+      { fromEntityId: fromId, toEntityId: toId, relationshipType, ...extra },
       auth(token),
     );
   } catch (err) {
     throw toApiError(err, "Could not save this link");
+  }
+}
+
+export async function deleteRelationship(token: string, collectionId: string, id: string) {
+  try {
+    await api.delete(`/collections/${collectionId}/relationships/${id}`, auth(token));
+  } catch (err) {
+    throw toApiError(err, "Could not remove this relationship");
   }
 }
